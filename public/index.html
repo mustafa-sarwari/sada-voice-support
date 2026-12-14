@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sada Voice Support — a phone line that speaks your language</title>
+<style>
+  :root {
+    --teal: #0d9488; --teal-dark: #0f766e; --ink: #0f172a;
+    --muted: #475569; --bg: #f0fdfa; --card: #ffffff; --border: #ccfbf1;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         color: var(--ink); background: var(--bg); line-height: 1.6; }
+  header { background: linear-gradient(135deg, var(--teal-dark), var(--teal));
+           color: #fff; padding: 3.5rem 1.25rem 3rem; text-align: center; }
+  header .wave { font-size: 2.2rem; letter-spacing: .35rem; opacity: .85; }
+  header h1 { font-size: clamp(1.9rem, 5vw, 3rem); margin: .5rem 0 .25rem; }
+  header p.tagline { font-size: clamp(1rem, 2.6vw, 1.25rem); opacity: .95; }
+  header p.dari { margin-top: .75rem; font-size: 1.1rem; }
+  main { max-width: 880px; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
+  section { background: var(--card); border: 1px solid var(--border);
+            border-radius: 14px; padding: 1.5rem; margin-bottom: 1.25rem;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, .05); }
+  h2 { color: var(--teal-dark); font-size: 1.3rem; margin-bottom: .6rem; }
+  p + p { margin-top: .6rem; }
+  ul { margin: .5rem 0 .5rem 1.25rem; }
+  li { margin: .3rem 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+  .feature { border: 1px solid var(--border); border-radius: 12px; padding: 1rem; }
+  .feature strong { color: var(--teal-dark); display: block; margin-bottom: .3rem; }
+  code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .92em; }
+  pre { background: #0f172a; color: #e2e8f0; border-radius: 10px;
+        padding: 1rem; overflow-x: auto; margin-top: .75rem; }
+  .script { background: var(--bg); border-left: 4px solid var(--teal);
+            border-radius: 8px; padding: 1rem 1.25rem; margin-top: .75rem; }
+  .script p { margin: .35rem 0; }
+  .who { font-weight: 600; color: var(--teal-dark); }
+  footer { text-align: center; color: var(--muted); padding: 1.5rem 1rem 2.5rem; font-size: .95rem; }
+  a { color: var(--teal-dark); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wave" aria-hidden="true">)))</div>
+  <h1>Sada Voice Support</h1>
+  <p class="tagline">A phone line that speaks your language — English &amp; Dari.</p>
+  <p class="dari" lang="fa" dir="rtl">صدا — خط پشتیبانی تلفنی به زبان شما</p>
+</header>
+
+<main>
+  <section>
+    <h2>The problem</h2>
+    <p>Community services and small businesses increasingly assume everyone has a
+    smartphone, an app, and fluent English. Immigrants and elders often have none
+    of those — but almost everyone can make a phone call. When the only way to
+    book help is a website in a language you are still learning, people simply
+    go without help.</p>
+    <p><strong>Sada</strong> (Dari for “voice”) flips that: one phone number,
+    a natural conversation in English or Dari, and real outcomes — answers,
+    booked appointments, and human callbacks. No app. No smartphone. No hold music.</p>
+  </section>
+
+  <section>
+    <h2>What a caller can do</h2>
+    <div class="grid">
+      <div class="feature"><strong>Ask questions</strong>
+        Hours, location, services, cost, what documents to bring — answered from a
+        knowledge base, in English or Dari.</div>
+      <div class="feature"><strong>Book an appointment</strong>
+        A guided multi-turn conversation collects name, phone, day/time, and reason,
+        then saves the booking for staff.</div>
+      <div class="feature"><strong>Reach a human</strong>
+        Say “callback” (or press 0) and a team member calls back during open hours.</div>
+      <div class="feature"><strong>Switch language anytime</strong>
+        Say “Dari” or “English” mid-call — even in the middle of booking — and the
+        agent continues in that language.</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Try the demo script</h2>
+    <p>Call the demo number and say:</p>
+    <div class="script">
+      <p><span class="who">You:</span> “Dari.”</p>
+      <p><span class="who">Sada:</span> <span lang="fa">حتماً، به دری ادامه می‌دهیم. امروز چطور می‌توانم به شما کمک کنم؟</span></p>
+      <p><span class="who">You:</span> “What are your hours?”</p>
+      <p><span class="who">You:</span> “I want to book an appointment.” … then answer name, phone, day/time, reason.</p>
+      <p><span class="who">You:</span> “Goodbye.”</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>How it works</h2>
+    <pre>Caller ──phone──▶ Twilio number
+                     │  POST /voice  (TwiML)
+                     ▼
+              Conversation Relay ──WebSocket /relay──▶ Node.js + Express
+              (speech-to-text +                            │
+               text-to-speech)                             ▼
+                                              brain.js
+                                       ┌───────────┴───────────┐
+                                       │ rule-based brain      │
+                                       │ (FAQ, booking, Dari)  │
+                                       │ + optional LLM layer  │
+                                       └───────────┬───────────┘
+                                                   ▼
+                                          SQLite (appointments,
+                                          callback requests)</pre>
+    <ul>
+      <li><strong>Twilio Conversation Relay</strong> streams the caller's speech
+        to our WebSocket and speaks our replies back — natural, interruptible
+        conversation.</li>
+      <li><strong>brain.js</strong> is a deterministic conversation engine:
+        language switching, knowledge-base FAQ, and slot-filling booking flows.
+        It works with zero API keys.</li>
+      <li><strong>Optional LLM layer:</strong> with an OpenAI key set, open-ended
+        questions get grounded LLM answers; structured flows stay deterministic.</li>
+      <li><strong>Fallback:</strong> a TwiML <code>&lt;Gather&gt;</code> flow
+        (<code>/voice-gather</code>) runs the same brain on a plain trial number.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Run it yourself</h2>
+    <pre>npm install
+cp .env.example .env   # set ADMIN_TOKEN; OPENAI_API_KEY is optional
+npm start</pre>
+    <p>Then point a Twilio number's voice webhook at
+    <code>https://your-host/voice</code> (Conversation Relay) or
+    <code>https://your-host/voice-gather</code> (fallback), and call it.
+    Full instructions are in the README.</p>
+  </section>
+</main>
+
+<footer>
+  Sada Voice Support · Built for the Twilio Voice AI Hackathon · MIT License
+</footer>
+
+</body>
+</html>
